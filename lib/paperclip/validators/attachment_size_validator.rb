@@ -5,6 +5,13 @@ module Paperclip
     class AttachmentSizeValidator < ActiveModel::Validations::NumericalityValidator
       AVAILABLE_CHECKS = [:less_than, :less_than_or_equal_to, :greater_than, :greater_than_or_equal_to]
 
+      # Rails 7 renamed ActiveModel::Validations::NumericalityValidator::CHECKS to COMPARE_CHECKS.
+      CHECKS_MAP = if ActiveModel::Validations::NumericalityValidator.const_defined?(:COMPARE_CHECKS)
+                     ActiveModel::Validations::NumericalityValidator::COMPARE_CHECKS
+                   else
+                     ActiveModel::Validations::NumericalityValidator::CHECKS
+                   end
+
       def initialize(options)
         extract_options(options)
         super
@@ -24,7 +31,7 @@ module Paperclip
             option_value = option_value.call(record) if option_value.is_a?(Proc)
             option_value = extract_option_value(option, option_value)
 
-            unless value.send(CHECKS[option], option_value)
+            unless value.send(CHECKS_MAP[option], option_value)
               error_message_key = options[:in] ? :in_between : option
               [ attr_name, base_attr_name ].each do |error_attr_name|
                 record.errors.add(error_attr_name, error_message_key, **filtered_options(value).merge(
