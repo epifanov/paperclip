@@ -35,7 +35,7 @@ module Paperclip
       end
 
       def warn(message)
-        ActiveSupport::Deprecation.warn(message)
+        ActiveSupport::Deprecation.new.warn(message)
       end
     end
   end
